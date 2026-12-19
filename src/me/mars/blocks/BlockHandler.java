@@ -8,6 +8,7 @@ import arc.struct.ObjectMap;
 import arc.struct.OrderedMap;
 import arc.struct.Seq;
 import arc.util.Reflect;
+import me.mars.Bridges;
 import mindustry.Vars;
 import mindustry.content.Blocks;
 import mindustry.game.EventType;
@@ -15,6 +16,7 @@ import mindustry.game.EventType.ContentInitEvent;
 import mindustry.game.Schematic;
 import mindustry.gen.Icon;
 import mindustry.input.InputHandler;
+import mindustry.mod.Mods.LoadedMod;
 import mindustry.type.Category;
 import mindustry.ui.dialogs.SchematicsDialog;
 import mindustry.ui.fragments.PlacementFragment;
@@ -42,18 +44,24 @@ public class BlockHandler {
 		Seq<SchematicBlock> schematicBlocks = new Seq<>();
 		Events.on(ContentInitEvent.class, contentInitEvent -> {
 			nullIcon = new TextureAtlas.AtlasRegion(Icon.none.getRegion());
-			if (Core.settings.getBool("bridging.custom-blocks", false)) {
-				new WeavedNode((PowerNode) Blocks.powerNode);
-				new ShortBridge((BufferedItemBridge) Blocks.itemBridge, 2);
-				new ShortBridge((BufferedItemBridge) Blocks.itemBridge, 3);
-				new SchematicGuideBlock();
-			}
-			Seq<String> glyphs = glyphMapping.orderedKeys();
-			for (Schematic schematic : Vars.schematics.all()) {
-				Seq<String> filteredTags = schematic.labels.select(glyphs::contains);
-				String firstTag = filteredTags.firstOpt();
-				if (firstTag == null) continue;
-				schematicBlocks.add(new SchematicBlock(schematic, glyphMapping.get(firstTag)));
+			LoadedMod mod = Vars.mods.getMod(Bridges.class);
+			Vars.content.setCurrentMod(mod);
+			try {
+				if (Core.settings.getBool("bridging.custom-blocks", false)) {
+					new WeavedNode((PowerNode) Blocks.powerNode);
+					new ShortBridge((BufferedItemBridge) Blocks.itemBridge, 2);
+					new ShortBridge((BufferedItemBridge) Blocks.itemBridge, 3);
+					new SchematicGuideBlock();
+				}
+				Seq<String> glyphs = glyphMapping.orderedKeys();
+				for (Schematic schematic : Vars.schematics.all()) {
+					Seq<String> filteredTags = schematic.labels.select(glyphs::contains);
+					String firstTag = filteredTags.firstOpt();
+					if (firstTag == null) continue;
+					schematicBlocks.add(new SchematicBlock(schematic, glyphMapping.get(firstTag)));
+				}
+			} finally {
+				Vars.content.setCurrentMod(null);
 			}
 		});
 
