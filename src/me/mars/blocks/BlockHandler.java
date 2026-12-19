@@ -46,19 +46,22 @@ public class BlockHandler {
 			nullIcon = new TextureAtlas.AtlasRegion(Icon.none.getRegion());
 			LoadedMod mod = Vars.mods.getMod(Bridges.class);
 			Vars.content.setCurrentMod(mod);
+			// Disabled until I find a workaround to load the fake blocks after content patches.
 			try {
-				if (Core.settings.getBool("bridging.custom-blocks", false)) {
+				if (Core.settings.getBool("bridging.custom-blocks", false) && false) {
 					new WeavedNode((PowerNode) Blocks.powerNode);
 					new ShortBridge((BufferedItemBridge) Blocks.itemBridge, 2);
 					new ShortBridge((BufferedItemBridge) Blocks.itemBridge, 3);
 					new SchematicGuideBlock();
 				}
-				Seq<String> glyphs = glyphMapping.orderedKeys();
-				for (Schematic schematic : Vars.schematics.all()) {
-					Seq<String> filteredTags = schematic.labels.select(glyphs::contains);
-					String firstTag = filteredTags.firstOpt();
-					if (firstTag == null) continue;
-					schematicBlocks.add(new SchematicBlock(schematic, glyphMapping.get(firstTag)));
+				if (Core.settings.getBool("bridging.schematic-blocks", false) && false) {
+					Seq<String> glyphs = glyphMapping.orderedKeys();
+					for (Schematic schematic : Vars.schematics.all()) {
+						Seq<String> filteredTags = schematic.labels.select(glyphs::contains);
+						String firstTag = filteredTags.firstOpt();
+						if (firstTag == null) continue;
+						schematicBlocks.add(new SchematicBlock(schematic, glyphMapping.get(firstTag)));
+					}
 				}
 			} finally {
 				Vars.content.setCurrentMod(null);
