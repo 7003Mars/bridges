@@ -2,29 +2,22 @@ apply plugin: "java"
 
 version '1.0'
 
-targetCompatibility = 16
-sourceCompatibility = JavaVersion.VERSION_16
+targetCompatibility = 17
+sourceCompatibility = JavaVersion.VERSION_17
 
 sourceSets.main.java.srcDirs = ["src", "$buildDir/gen"]
 
 repositories{
+    maven{ url 'https://maven.xpdustry.com/mindustry' }
     mavenCentral()
     maven{ url 'https://www.jitpack.io' }
-    maven{ url 'https://maven.xpdustry.com/mindustry' }
 }
 
 ext{
     //the build number that this mod is made for
-    mindustryVersion = 'v156'
+    mindustryVersion = 'v160.8'
     jabelVersion = "93fde537c7"
     sdkRoot = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
-}
-
-//java 8 backwards compatibility flag
-allprojects{
-    tasks.withType(JavaCompile){
-        options.compilerArgs.addAll(['--release', '8'])
-    }
 }
 
 dependencies{
